@@ -137,41 +137,50 @@ npm run preview
 ```
 
 
-AI Development Experience (Code0)
-I used the Code0 VS Code extension as a code reviewer and planner, and verified everything it suggested myself. I also used a second AI assistant (Claude) to help write and test the fixes. I list what each tool actually did so the credit is accurate.
+## AI Development Experience (Code0)
 
-Code0 tasks
-1. Whole-project analysis and review
+I used the **Code0 VS Code extension** as a code reviewer and planner, and verified everything it suggested myself. I also used a second AI assistant (Claude) to help write and test the fixes. I list what each tool actually did so the credit is accurate.
 
-Prompt: asked Code0 to act as an experienced MERN developer and review structure and code.
-How it helped: it read the frontend and backend, ran the frontend build, and returned a prioritized list (must-fix, important, code quality). It correctly flagged the auth middleware, the signup missing return, password hashes in responses, unrestricted updateBug, missing server-side role checks, public GET /bugs, and no tests.
-What I verified myself: I reproduced each issue by reading the code paths, then wrote tests that demonstrate them. 16 of 23 failed on the original code.
-Outcome: these findings became my fix list.
-2. Checking its claims critically
+### Code0 Tasks
 
-Code0 said the dashboard counted resolved bugs using priorities 4 to 6. I checked dashBoard.jsx: it counts priority and isResolved independently, so that claim did not apply and I changed nothing.
-I did not adopt its suggestion to move tokens to HTTP-only cookies. That needs coordinated CORS and deployment changes, so I listed it as a limitation.
-Outcome: only verified issues were fixed.
-3. Turning the review into backend fixes and tests
+**1. Whole-project analysis and review**
 
-Fixes: 401 on bad tokens, early return on duplicate signup (409), input validation, NoSQL injection guard, no password hashes in responses, field whitelisting, schema validation and enums, 404 handling, try/catch on handlers, and role/ownership permissions.
-Tests: 23 integration tests (Vitest, Supertest, in-memory MongoDB).
-What I verified myself: ran the suite on the original code (16 failed), then on the fixed code (all pass), and tested manually with fresh admin and developer accounts.
-Outcome: the API enforces the same rules the UI already showed.
-4. Plan generation and a tooling limitation
+- *Prompt:* Asked Code0 to act as an experienced MERN developer and review the project structure and code.
+- *How it helped:* It read the frontend and backend, ran the frontend build, and returned a prioritized list (must-fix, important, code quality). It correctly flagged the auth middleware, the `signup` missing return, password hashes in responses, unrestricted `updateBug`, missing server-side role checks, public `GET /bugs`, and no tests.
+- *What I verified myself:* I reproduced each issue by reading the code paths, then wrote tests that demonstrate them. 16 of 23 failed on the original code.
+- *Outcome:* These findings became my fix list.
 
-Code0 produced an 8-task implementation plan. Its automated execution then stopped: the Copilot CLI was not signed in, and CodeZero could not add my folder because it was not yet a Git repository, so it applied no changes.
-Outcome: I used its plan as a checklist and implemented and tested the items myself.
-What I learned
-AI reviews are a good first pass but contain mistakes (the dashboard claim), so every finding needs checking.
-Tests are the best way to validate AI-suggested changes.
-Server-side authorization matters even when the UI hides the buttons.
-Known limitations
-The JWT lives in localStorage and expires after 1 hour with no refresh; the user must log in again.
-Signup lets a user choose the admin role; there is no separate admin provisioning flow.
-CORS is open to all origins; restrict it to the frontend origin in production.
-No pagination or server-side filtering on GET /bugs; the frontend filters in the browser.
-No password reset or email verification.
-The first npm test run needs internet to download the in-memory MongoDB binary.
-Frontend has no automated tests.
+**2. Checking its claims critically**
+
+- Code0 said the dashboard counted resolved bugs using priorities 4 to 6. I checked `dashBoard.jsx`: it counts `priority` and `isResolved` independently, so that claim did not apply and I changed nothing.
+- I did not adopt its suggestion to move tokens to HTTP-only cookies. That needs coordinated CORS and deployment changes, so I listed it as a limitation.
+- *Outcome:* Only verified issues were fixed.
+
+**3. Turning the review into backend fixes and tests**
+
+- *Fixes:* 401 on bad tokens, early return on duplicate signup (409), input validation, NoSQL injection guard, no password hashes in responses, field whitelisting, schema validation and enums, 404 handling, try/catch on handlers, and role/ownership permissions.
+- *Tests:* 23 integration tests (Vitest, Supertest, in-memory MongoDB).
+- *What I verified myself:* Ran the suite on the original code (16 failed), then on the fixed code (all passed), and tested manually with fresh admin and developer accounts.
+- *Outcome:* The API enforces the same rules the UI already showed.
+
+**4. Plan generation and a tooling limitation**
+
+- Code0 produced an 8-task implementation plan. Its automated execution then stopped: the Copilot CLI was not signed in, and Code0 could not add my folder because it was not yet a Git repository, so it applied no changes.
+- *Outcome:* I used its plan as a checklist and implemented and tested the items myself.
+
+### What I Learned
+
+- AI reviews are a good first pass but contain mistakes (the dashboard claim), so every finding needs checking.
+- Tests are the best way to validate AI-suggested changes.
+- Server-side authorization matters even when the UI hides the buttons.
+
+## Known Limitations
+
+- The JWT lives in `localStorage` and expires after 1 hour with no refresh; the user must log in again.
+- Signup lets a user choose the `admin` role; there is no separate admin provisioning flow.
+- CORS is open to all origins; restrict it to the frontend origin in production.
+- No pagination or server-side filtering on `GET /bugs`; the frontend filters in the browser.
+- No password reset or email verification.
+- The first `npm test` run needs internet to download the in-memory MongoDB binary.
+- Frontend has no automated tests.
 
